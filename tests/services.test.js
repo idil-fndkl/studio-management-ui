@@ -4,9 +4,13 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
 import { API_URL, ApiError } from '../src/api.js';
 import { getDashboardSummary } from '../src/services/dashboard.service.js';
-import { getLessonTypes, getRooms } from '../src/services/catalog.service.js';
+import {
+  createLessonType, createRoom, deleteLessonType, deleteRoom, getLessonTypes, getRooms, updateLessonType, updateRoom,
+} from '../src/services/catalog.service.js';
 import { createSession, getSessionById, getSessions, getTodaySessions, updateSession } from '../src/services/session.service.js';
-import { getTrainerFee, getTrainers, updateTrainerFee } from '../src/services/trainer.service.js';
+import {
+  createTrainer, deleteTrainer, getTrainerFee, getTrainers, updateTrainer, updateTrainerFee,
+} from '../src/services/trainer.service.js';
 import {
   createMember, getMemberById, getMemberDue, getMemberLessons, getMemberMonthlyFee, getMembers,
   updateMember, updateMemberDue, updateMemberLessons, updateMemberMonthlyFee, deleteMember,
@@ -38,6 +42,12 @@ const cases = [
   ['member monthly fee update', () => updateMemberMonthlyFee(1, '1200.5'), '/api/members/updateMemberMonthlyFee/1', 'PUT', { monthlyFee: 1200.5 }],
   ['member period due', () => getMemberDue(1, '2026-12'), '/api/members/getMemberDue/1/2026-12'],
   ['unpaid member period due update', () => updateMemberDue(1, '2026-12', { amount: '1200.5', isPaid: false }), '/api/members/updateMemberDue/1/2026-12', 'PUT', { amount: 1200.5, isPaid: false }],
+  ['room creation', () => createRoom(' Salon 4 '), '/api/rooms/createRoom', 'POST', { name: 'Salon 4' }],
+  ['room update', () => updateRoom(4, 'Stüdyo A'), '/api/rooms/updateRoom/4', 'PUT', { name: 'Stüdyo A' }],
+  ['lesson type creation', () => createLessonType('Barre'), '/api/lesson-types/createLessonType', 'POST', { name: 'Barre' }],
+  ['lesson type update', () => updateLessonType(4, 'Barre'), '/api/lesson-types/updateLessonType/4', 'PUT', { name: 'Barre' }],
+  ['trainer creation', () => createTrainer('Zeynep', '700'), '/api/trainers/createTrainer', 'POST', { name: 'Zeynep', hourlyFee: 700 }],
+  ['trainer update', () => updateTrainer(5, 'Zeynep Ak'), '/api/trainers/updateTrainer/5', 'PUT', { name: 'Zeynep Ak' }],
 ];
 
 for (const [name, call, path, method = 'GET', body] of cases) {
@@ -107,3 +117,17 @@ test('üye silme seçilen kimlikle DELETE isteği gönderir', async ({ mock }) =
   assert.equal(url, API_URL + '/api/members/deleteMember/14');
   assert.equal(options.method, 'DELETE');
 });
+
+for (const [name, call, path] of [
+  ['room delete', () => deleteRoom(4), '/api/rooms/deleteRoom/4'],
+  ['trainer delete', () => deleteTrainer(5), '/api/trainers/deleteTrainer/5'],
+  ['lesson type delete', () => deleteLessonType(4), '/api/lesson-types/deleteLessonType/4'],
+]) {
+  test(name, async ({ mock }) => {
+    const transport = mock.method(globalThis, 'fetch', async () => new Response(null, { status: 204 }));
+    assert.equal(await call(), null);
+    const [url, options] = transport.mock.calls[0].arguments;
+    assert.equal(url, API_URL + path);
+    assert.equal(options.method, 'DELETE');
+  });
+}

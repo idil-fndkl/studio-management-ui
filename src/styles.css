@@ -16,3 +16,4 @@
 .dialog{background:var(--paper,#fff);border-radius:14px;padding:26px;max-width:460px;width:100%;box-shadow:0 20px 50px #0003}
 .dialog h2{margin:0 0 8px;font-size:1.2rem}
 .dialog .form-actions{margin-top:18px}
+.catalog-card .row-actions{margin-top:14px;gap:16px}
