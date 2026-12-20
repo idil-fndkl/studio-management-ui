@@ -54,6 +54,16 @@ export function updateMemberMonthlyFee(memberId, monthlyFee) {
   });
 }
 
+// Üyenin kayıtlı tüm dönem aidatları (ödenen ve bekleyen).
+export function getMemberDues(memberId, options) {
+  return request(`/api/members/getMemberDues/${memberId}`, options);
+}
+
+// Hatalı girilen dönem aidatını siler.
+export function deleteMemberDue(memberId, period) {
+  return request(`/api/members/deleteMemberDue/${memberId}/${period}`, { method: 'DELETE' });
+}
+
 export function getMemberDue(memberId, period, options) {
   return request(`/api/members/getMemberDue/${memberId}/${period}`, options);
 }

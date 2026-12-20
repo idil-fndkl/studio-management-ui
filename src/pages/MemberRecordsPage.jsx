@@ -1,9 +1,11 @@
 // Seçilen üyenin ders kayıtlarını, aylık ücretini ve dönem aidatını yönetir.
 import { useCallback, useState } from 'react';
-import { dateLabel, money, studioDate } from '../api.js';
+import { dateLabel, dateTimeLabel, money, periodLabel, studioDate } from '../api.js';
 import { getLessonTypes } from '../services/catalog.service.js';
 import {
+  deleteMemberDue,
   getMemberDue,
+  getMemberDues,
   getMemberLessons,
   getMemberMonthlyFee,
   getMembers,
@@ -13,7 +15,7 @@ import {
   updateMemberMonthlyFee,
 } from '../services/member.service.js';
 import useResource from '../hooks/useResource.js';
-import { PageHeading, Resource } from '../components/Feedback.jsx';
+import { ErrorMessage, PageHeading, Resource } from '../components/Feedback.jsx';
 import EditForm, { amountField } from '../components/EditForm.jsx';
 import Icon from '../components/Icon.jsx';
 import ConfirmDialog from '../components/ConfirmDialog.jsx';
@@ -112,7 +114,7 @@ function Lessons({ memberId }) {
   );
 }
 // Ayın aidatı üye numarası ve dönem bilgisiyle bulunur.
-function PeriodDue({ memberId, period }) {
+function PeriodDue({ memberId, period, onSaved }) {
   const loadDue = useCallback(
     (options) => getMemberDue(memberId, period, options),
     [memberId, period],
@@ -151,7 +153,7 @@ function PeriodDue({ memberId, period }) {
             onSave={async (values) => {
               await updateMemberDue(memberId, period, values);
               setNotice('Dönem tutarı ve ödeme durumu kaydedildi.');
-              due.reload();
+              onSaved?.();
             }}
           />
         </>
@@ -159,6 +161,81 @@ function PeriodDue({ memberId, period }) {
     </Resource>
   );
 }
+// Üyenin tüm dönem aidatları: durum takibi, hızlı ödendi/bekliyor değişimi ve hatalı kaydı silme.
+function DueHistory({ memberId, onChanged }) {
+  const loadDues = useCallback((options) => getMemberDues(memberId, options), [memberId]);
+  const dues = useResource(loadDues);
+  const [deleting, setDeleting] = useState(null);
+  const [notice, setNotice] = useState('');
+  const [error, setError] = useState(null);
+  const [busyPeriod, setBusyPeriod] = useState('');
+
+  async function toggle(due) {
+    setError(null); setNotice(''); setBusyPeriod(due.period);
+    try {
+      await updateMemberDue(memberId, due.period, { amount: due.amount, isPaid: !due.isPaid });
+      setNotice(`${periodLabel(due.period)} aidatı ${due.isPaid ? 'bekliyor' : 'ödendi'} olarak işaretlendi.`);
+      dues.reload();
+      onChanged();
+    } catch (failure) { setError(failure); }
+    finally { setBusyPeriod(''); }
+  }
+
+  return (
+    <section className="panel">
+      <div className="panel-heading">
+        <div>
+          <h2>Aidat geçmişi</h2>
+          <p className="muted">Kayıtlı dönemler. Ödendi/bekliyor durumunu buradan değiştirebilir, hatalı kaydı silebilirsiniz.</p>
+        </div>
+      </div>
+      {notice && <p className="success panel-message" role="status">{notice}</p>}
+      {error && <div className="panel-message"><ErrorMessage error={error} /></div>}
+      {deleting && (
+        <ConfirmDialog
+          title="Aidat kaydını sil"
+          message={`${periodLabel(deleting.period)} dönemine ait ${money(deleting.amount)} tutarlı kayıt silinecek. Üyenin diğer dönemleri etkilenmez.`}
+          onClose={() => setDeleting(null)}
+          onConfirm={async () => {
+            await deleteMemberDue(memberId, deleting.period);
+            setNotice(`${periodLabel(deleting.period)} aidat kaydı silindi.`);
+            dues.reload();
+            onChanged();
+          }}
+        />
+      )}
+      <Resource resource={dues} empty="Bu üyenin kayıtlı aidatı yok. Sağdaki Dönem ödemesi formuyla ekleyebilirsiniz.">
+        {(data) => (
+          <div className="table-scroll" role="region" aria-label="Aidat geçmişi" tabIndex="0">
+            <table>
+              <thead><tr><th>Dönem</th><th>Tutar</th><th>Durum</th><th>Ödeme tarihi</th><th><span className="sr-only">İşlem</span></th></tr></thead>
+              <tbody>
+                {data.map((due) => (
+                  <tr key={due.period}>
+                    <td className="lesson-name">{periodLabel(due.period)}</td>
+                    <td>{money(due.amount)}</td>
+                    <td><span className={`badge ${due.isPaid ? 'paid' : 'unpaid'}`}>{due.isPaid ? 'Ödendi' : 'Bekliyor'}</span></td>
+                    <td>{due.paidAt ? dateTimeLabel(due.paidAt) : '—'}</td>
+                    <td>
+                      <div className="row-actions">
+                        <button className="text-button" disabled={busyPeriod === due.period} onClick={() => toggle(due)}>
+                          {due.isPaid ? 'Bekliyor yap' : 'Ödendi işaretle'}
+                        </button>
+                        <button className="text-button danger" onClick={() => { setDeleting(due); setNotice(''); }}
+                          aria-label={`${periodLabel(due.period)} aidat kaydını sil`}>Sil</button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Resource>
+    </section>
+  );
+}
+
 function Dues({ memberId }) {
   const loadMonthlyFee = useCallback(
     (options) => getMemberMonthlyFee(memberId, options),
@@ -168,7 +245,11 @@ function Dues({ memberId }) {
   const [period, setPeriod] = useState(studioDate().slice(0, 7));
   const [notice, setNotice] = useState('');
   const [dueRevision, setDueRevision] = useState(0);
+  // Dönem formu veya geçmiş tablosunda değişiklik olunca iki taraf da yeniden yüklenir.
+  const refreshDues = () => setDueRevision((v) => v + 1);
+  const [historyRevision, setHistoryRevision] = useState(0);
   return (
+    <>
     <div className="dues-grid">
       <section className="panel form-panel">
         <h2>Aylık aidat tanımı</h2>
@@ -215,12 +296,14 @@ function Dues({ memberId }) {
           />
         </label>
         {/^\d{4}-(0[1-9]|1[0-2])$/.test(period) && Number(period.slice(0, 4)) > 0 ? (
-          <PeriodDue key={`${period}:${dueRevision}`} memberId={memberId} period={period} />
+          <PeriodDue key={`${period}:${dueRevision}`} memberId={memberId} period={period} onSaved={() => { refreshDues(); setHistoryRevision((v) => v + 1); }} />
         ) : (
           <div className="feedback empty">Ödeme bilgisi için geçerli bir dönem seçin.</div>
         )}
       </section>
     </div>
+    <DueHistory key={historyRevision} memberId={memberId} onChanged={refreshDues} />
+    </>
   );
 }
 export default function MemberRecordsPage({ kind, memberId }) {

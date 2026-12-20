@@ -16,7 +16,7 @@ import {
 } from '../src/services/trainer.service.js';
 import {
   createMember, getMemberById, getMemberDue, getMemberLessons, getMemberMonthlyFee, getMembers,
-  updateMember, updateMemberDue, updateMemberLessons, updateMemberMonthlyFee, deleteMember, getMemberSessions,
+  updateMember, updateMemberDue, updateMemberLessons, updateMemberMonthlyFee, deleteMember, getMemberSessions, getMemberDues, deleteMemberDue,
 } from '../src/services/member.service.js';
 
 const sessionValues = { date: '2026-12-17', time: '19:30', lessonTypeId: '2', roomId: '3', trainerId: '4' };
@@ -53,6 +53,7 @@ const cases = [
   ['session members', () => getSessionMembers(1), '/api/sessions/getSessionMembers/1'],
   ['add session member', () => addSessionMember(1, '5'), '/api/sessions/addSessionMember/1', 'POST', { memberId: 5 }],
   ['remove session member', () => removeSessionMember(1, 2), '/api/sessions/removeSessionMember/1/2', 'DELETE'],
+  ['member dues', () => getMemberDues(3), '/api/members/getMemberDues/3'],
   ['member sessions', () => getMemberSessions(1), '/api/members/getMemberSessions/1'],
   ['trainer update', () => updateTrainer(5, 'Zeynep Ak'), '/api/trainers/updateTrainer/5', 'PUT', { name: 'Zeynep Ak' }],
 ];
@@ -130,6 +131,7 @@ for (const [name, call, path] of [
   ['trainer delete', () => deleteTrainer(5), '/api/trainers/deleteTrainer/5'],
   ['lesson type delete', () => deleteLessonType(4), '/api/lesson-types/deleteLessonType/4'],
   ['session delete', () => deleteSession(4), '/api/sessions/deleteSession/4'],
+  ['member due delete', () => deleteMemberDue(2, '2026-12'), '/api/members/deleteMemberDue/2/2026-12'],
 ]) {
   test(name, async ({ mock }) => {
     const transport = mock.method(globalThis, 'fetch', async () => new Response(null, { status: 204 }));

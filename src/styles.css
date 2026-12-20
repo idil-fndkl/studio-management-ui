@@ -24,3 +24,4 @@
 .inline-form .field{flex:1 1 220px;max-width:380px}
 .selected-row td{background:#f3f0fb}
 .nowrap{white-space:nowrap}
+.panel-message{margin:0 26px 16px}
