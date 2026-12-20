@@ -36,3 +36,22 @@ export function createSession(values) {
 export function updateSession(id, values) {
   return request(`/api/sessions/updateSession/${id}`, { method: 'PUT', body: toSessionBody(values) });
 }
+
+// Oturuma kayıtlı üye varsa API 409 döner.
+export function deleteSession(id) {
+  return request(`/api/sessions/deleteSession/${id}`, { method: 'DELETE' });
+}
+
+// Oturuma kayıtlı üyeler (katılımcı listesi).
+export function getSessionMembers(sessionId, options) {
+  return request(`/api/sessions/getSessionMembers/${sessionId}`, options);
+}
+
+export function addSessionMember(sessionId, memberId) {
+  return request(`/api/sessions/addSessionMember/${sessionId}`, { method: 'POST', body: { memberId: Number(memberId) } });
+}
+
+// Yalnızca üye–oturum eşleşmesini kaldırır; üye ve oturum silinmez.
+export function removeSessionMember(sessionId, memberId) {
+  return request(`/api/sessions/removeSessionMember/${sessionId}/${memberId}`, { method: 'DELETE' });
+}

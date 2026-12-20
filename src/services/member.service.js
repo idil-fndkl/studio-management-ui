@@ -38,6 +38,11 @@ export function updateMemberLessons(memberId, lessonTypeIds) {
   });
 }
 
+// Üyenin kayıtlı olduğu oturumlar (tarih + saat).
+export function getMemberSessions(memberId, options) {
+  return request(`/api/members/getMemberSessions/${memberId}`, options);
+}
+
 export function getMemberMonthlyFee(memberId, options) {
   return request(`/api/members/getMemberMonthlyFee/${memberId}`, options);
 }

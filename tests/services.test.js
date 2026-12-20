@@ -7,13 +7,16 @@ import { getDashboardSummary } from '../src/services/dashboard.service.js';
 import {
   createLessonType, createRoom, deleteLessonType, deleteRoom, getLessonTypes, getRooms, updateLessonType, updateRoom,
 } from '../src/services/catalog.service.js';
-import { createSession, getSessionById, getSessions, getTodaySessions, updateSession } from '../src/services/session.service.js';
+import {
+  addSessionMember, createSession, deleteSession, getSessionById, getSessionMembers, getSessions, getTodaySessions,
+  removeSessionMember, updateSession,
+} from '../src/services/session.service.js';
 import {
   createTrainer, deleteTrainer, getTrainerFee, getTrainers, updateTrainer, updateTrainerFee,
 } from '../src/services/trainer.service.js';
 import {
   createMember, getMemberById, getMemberDue, getMemberLessons, getMemberMonthlyFee, getMembers,
-  updateMember, updateMemberDue, updateMemberLessons, updateMemberMonthlyFee, deleteMember,
+  updateMember, updateMemberDue, updateMemberLessons, updateMemberMonthlyFee, deleteMember, getMemberSessions,
 } from '../src/services/member.service.js';
 
 const sessionValues = { date: '2026-12-17', time: '19:30', lessonTypeId: '2', roomId: '3', trainerId: '4' };
@@ -47,6 +50,10 @@ const cases = [
   ['lesson type creation', () => createLessonType('Barre'), '/api/lesson-types/createLessonType', 'POST', { name: 'Barre' }],
   ['lesson type update', () => updateLessonType(4, 'Barre'), '/api/lesson-types/updateLessonType/4', 'PUT', { name: 'Barre' }],
   ['trainer creation', () => createTrainer('Zeynep', '700'), '/api/trainers/createTrainer', 'POST', { name: 'Zeynep', hourlyFee: 700 }],
+  ['session members', () => getSessionMembers(1), '/api/sessions/getSessionMembers/1'],
+  ['add session member', () => addSessionMember(1, '5'), '/api/sessions/addSessionMember/1', 'POST', { memberId: 5 }],
+  ['remove session member', () => removeSessionMember(1, 2), '/api/sessions/removeSessionMember/1/2', 'DELETE'],
+  ['member sessions', () => getMemberSessions(1), '/api/members/getMemberSessions/1'],
   ['trainer update', () => updateTrainer(5, 'Zeynep Ak'), '/api/trainers/updateTrainer/5', 'PUT', { name: 'Zeynep Ak' }],
 ];
 
@@ -122,6 +129,7 @@ for (const [name, call, path] of [
   ['room delete', () => deleteRoom(4), '/api/rooms/deleteRoom/4'],
   ['trainer delete', () => deleteTrainer(5), '/api/trainers/deleteTrainer/5'],
   ['lesson type delete', () => deleteLessonType(4), '/api/lesson-types/deleteLessonType/4'],
+  ['session delete', () => deleteSession(4), '/api/sessions/deleteSession/4'],
 ]) {
   test(name, async ({ mock }) => {
     const transport = mock.method(globalThis, 'fetch', async () => new Response(null, { status: 204 }));

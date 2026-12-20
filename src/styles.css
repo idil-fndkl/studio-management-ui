@@ -17,3 +17,10 @@
 .dialog h2{margin:0 0 8px;font-size:1.2rem}
 .dialog .form-actions{margin-top:18px}
 .catalog-card .row-actions{margin-top:14px;gap:16px}
+.participant-list{list-style:none;padding:0;margin:16px 0;border:1px solid var(--border);border-radius:8px}
+.participant-list li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 16px;border-top:1px solid var(--border);flex-wrap:wrap}
+.participant-list li:first-child{border-top:0}
+.inline-form{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-top:16px}
+.inline-form .field{flex:1 1 220px;max-width:380px}
+.selected-row td{background:#f3f0fb}
+.nowrap{white-space:nowrap}

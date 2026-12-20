@@ -1,12 +1,13 @@
 // Seçilen üyenin ders kayıtlarını, aylık ücretini ve dönem aidatını yönetir.
 import { useCallback, useState } from 'react';
-import { money, studioDate } from '../api.js';
+import { dateLabel, money, studioDate } from '../api.js';
 import { getLessonTypes } from '../services/catalog.service.js';
 import {
   getMemberDue,
   getMemberLessons,
   getMemberMonthlyFee,
   getMembers,
+  getMemberSessions,
   updateMemberDue,
   updateMemberLessons,
   updateMemberMonthlyFee,
@@ -15,6 +16,49 @@ import useResource from '../hooks/useResource.js';
 import { PageHeading, Resource } from '../components/Feedback.jsx';
 import EditForm, { amountField } from '../components/EditForm.jsx';
 import Icon from '../components/Icon.jsx';
+import ConfirmDialog from '../components/ConfirmDialog.jsx';
+import { removeSessionMember } from '../services/session.service.js';
+
+// Üyenin kayıtlı olduğu somut oturumlar; yanlış kayıt buradan da kaldırılabilir.
+function MemberSessions({ memberId }) {
+  const loadSessions = useCallback((options) => getMemberSessions(memberId, options), [memberId]);
+  const sessions = useResource(loadSessions);
+  const [removing, setRemoving] = useState(null);
+  const [notice, setNotice] = useState('');
+  return (
+    <section className="panel form-panel">
+      <h2>Kayıtlı olduğu oturumlar</h2>
+      <p className="muted">Belirli tarih ve saatteki derslere katılım kayıtları. Yeni kayıt Ders Programı → Katılımcılar ekranından eklenir.</p>
+      {notice && <p className="success" role="status">{notice}</p>}
+      {removing && (
+        <ConfirmDialog
+          title="Oturum kaydını kaldır"
+          confirmLabel="Kaydı kaldır"
+          message={`${removing.lesson}, ${dateLabel(removing.date)} ${removing.time} kaydı kaldırılacak. Üye ve oturum silinmez.`}
+          onClose={() => setRemoving(null)}
+          onConfirm={async () => {
+            await removeSessionMember(removing.id, memberId);
+            setNotice('Oturum kaydı kaldırıldı.');
+            sessions.reload();
+          }}
+        />
+      )}
+      <Resource resource={sessions} empty="Bu üyenin kayıtlı olduğu oturum yok.">
+        {(data) => (
+          <ul className="participant-list">
+            {data.map((session) => (
+              <li key={session.id}>
+                <span><strong>{session.lesson}</strong> · {dateLabel(session.date)} {session.time} · {session.room}</span>
+                <button className="text-button danger" onClick={() => { setRemoving(session); setNotice(''); }}
+                  aria-label={`${session.lesson} ${session.time} kaydını kaldır`}>Kaydı kaldır</button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Resource>
+    </section>
+  );
+}
 
 function Lessons({ memberId }) {
   const options = useResource(getLessonTypes);
@@ -190,7 +234,7 @@ export default function MemberRecordsPage({ kind, memberId }) {
         description={
           isDues
             ? 'Üye aidatlarını ve aylık ödeme durumlarını takip edin.'
-            : 'Üyelerin katıldığı ders türlerini yönetin.'
+            : 'Üyelerin ders türü seçimlerini ve oturum kayıtlarını yönetin.'
         }
       >
         <button
@@ -233,7 +277,7 @@ export default function MemberRecordsPage({ kind, memberId }) {
               </section>
               {selected ? (
                 <div key={`${selected.id}:${revision}`}>
-                  {isDues ? <Dues memberId={selected.id} /> : <Lessons memberId={selected.id} />}
+                  {isDues ? <Dues memberId={selected.id} /> : <><Lessons memberId={selected.id} /><MemberSessions memberId={selected.id} /></>}
                 </div>
               ) : (
                 <div className="feedback empty">
