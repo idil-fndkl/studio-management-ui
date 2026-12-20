@@ -1,40 +1,89 @@
 # Studio Management UI
 
-İzmir Tınaztepe Üniversitesi BPR215 dersinde kullanılan React + Vite stüdyo yönetim paneli. Genel Bakış, Ders Programı, Üyeler ve üye işlemleri, Salonlar, Eğitmenler ve Ders Türleri ekranlarını içerir.
+Pilates/yoga stüdyosu yönetim panelinin React arayüzü. Üyeler, ders programı, katılımcılar, aidatlar,
+salon/eğitmen/ders türü tanımları, haftalık takvim ve tahsilat raporları.
 
-## Yerelde çalıştırma
+- **Teknoloji:** React 19 + Vite
+- **Backend:** [studio-management-api](../studio-management-api). Arayüz veriyi Supabase'den doğrudan değil,
+  yalnızca kendi çalıştırdığınız API üzerinden alır ve değiştirir.
 
-1. [Studio Management API](https://github.com/goncakoprulu/studio-management-api) projesini başlatın. Windows’ta Visual Studio’da `http` profilini seçin; terminalde proje klasöründen `dotnet run --launch-profile http` kullanabilirsiniz.
-2. [Swagger’ı açın](http://localhost:5050/swagger/index.html). `GET /api/dashboard/getDashboardSummary` isteğinin JSON döndürdüğünü kontrol edin.
-3. Node.js 22.12 veya üzeriyle bu deponun kökünde `npm ci`, ardından `npm run dev` çalıştırın. Paneli [localhost:5173](http://localhost:5173) adresinde açın.
-4. API başka adreste çalışıyorsa `.env.example` dosyasını örnek alıp `.env.local` dosyasında `VITE_API_URL` değerini değiştirin ve Vite’ı yeniden başlatın. Bu adrese `/api` veya `/swagger` eklemeyin. Frontend adresi değişirse API’nin izinli CORS adreslerini de kontrol edin.
+İnternet Programcılığı I ve Yazılım Mimarisi dersleri için ortak proje.
 
-Üretim derlemesini kontrol etmek için: `npm run build`.
+## 1. Çalıştırma
 
-### Önceki sürümden geçiş
+1. Önce API'yi başlatın (bkz. API README). Swagger: http://localhost:5050/swagger/index.html
+2. Node.js 22.12 veya üzeri ile bu klasörde:
+   ```sh
+   npm ci
+   npm run dev
+   ```
+3. Paneli http://localhost:5173 adresinde açın.
 
-API ve UI depolarını birlikte güncelleyin. Çalışan API’yi durdurup güncel sürümü yeniden başlatın; ardından UI’ı yeniden çalıştırın. UI yalnızca işlem adı açıkça yazan adresleri kullanır. Örneğin üye listesi `GET /api/members/getMembers` isteğiyle gelir. Eski kısa adres için bir yedek istek gönderilmez.
+API başka bir adresteyse `.env.example` dosyasını `.env.local` adıyla kopyalayıp `VITE_API_URL` değerini değiştirin
+ve Vite'ı yeniden başlatın. Diğer komutlar:
+- `npm test`: servislerin doğru adres, metot ve gövdeyle istek attığını sınar
+- `npm run build`: üretim derlemesi
 
-Doğrulamak için Swagger’da `GET /api/members/getMembers` isteğini çalıştırın. Ardından tarayıcıda **Network → Fetch/XHR** açıkken **Üyeler** sayfasını açın. Aynı isteği seçip **Response** içindeki üyeleri ekrandaki listeyle karşılaştırın. Bu kontrolü API’nin yerel çalışma modunda yapın; herkese açık demo modu üye listesini göstermez.
+VS Code'da klasörü açıp terminalden aynı komutları kullanabilirsiniz.
 
+## 2. Dosya düzeni
 
-## Dosya düzeni
+| Klasör | Görev |
+|---|---|
+| `src/pages/` | Sayfalar (ekran akışları). API'yi doğrudan çağırmaz. |
+| `src/components/` | Tekrar kullanılan parçalar: `Sidebar`, `ScheduleTable`, `EditForm`, `ConfirmDialog`, `Feedback`… |
+| `src/layouts/DashboardLayout.jsx` | Ortak yerleşim: menü, üst bar, içerik, alt bilgi |
+| `src/services/` | API istekleri. Her konu kendi dosyasında (`member`, `session`, `catalog`, `trainer`, `report`, `dashboard`). |
+| `src/api.js` | Ortak istek fonksiyonu, hata yönetimi (400/404/409/503), tarih ve para biçimlendirme |
+| `src/hooks/useResource.js` | Yükleniyor / hata / veri durumları ve yeniden yükleme |
+| `src/utils/csv.js` | Raporu Excel uyumlu CSV'ye çevirme |
 
-- `src/pages/`: Sayfaların içerikleri ve ekran akışları.
-- `src/layouts/DashboardLayout.jsx`: Menü, üst bar, sayfa içeriği ve footer için ortak yerleşim.
-- `src/components/`: Sidebar, StatCard ve ScheduleTable gibi tekrar kullanılan parçalar.
-- `src/services/`: İstek adresleri, HTTP yöntemleri ve gönderilecek veri; her konu kendi servisinde.
-  - `dashboard.service.js` genel bakış özetini, `session.service.js` ders programını ve oturum işlemlerini yönetir.
-  - `member.service.js` üyeler, ders kayıtları ve aidatları; `trainer.service.js` eğitmenleri ve ücretlerini yönetir.
-  - `catalog.service.js` salonları ve ders türlerini listeler.
-- `src/api.js`: Ortak API adresi, HTTP isteği ve hata işleme.
-- `src/hooks/useResource.js`: Bir servis fonksiyonunu çalıştırır; yükleme, hata, iptal ve yenileme durumlarını yönetir.
-- `src/studio-theme.css`: Renk, tipografi ve ortak görsel kimlik.
+**Sayfalar arası üye kimliği:** Adres çubuğundaki `#dues/6` gibi değerden gelir. `App.jsx`'te
+`route.split('/')` ile ayrılır ve `MemberRecordsPage`'e `memberId` olarak verilir. Üyeler listesindeki
+"Aidatlar" / "Ders kayıtları" bağlantıları bu adresi oluşturur.
 
-Örneğin üye listesini takip etmek için `MembersPage.jsx` → `getMembers()` (`member.service.js`) → `request()` (`api.js`) yolunu izleyin. Tarayıcıda Geliştirici Araçları → Network → Fetch/XHR bölümünde üye listesi için `GET /api/members/getMembers`, tek üye için `GET /api/members/getMemberById/1`, yeni üye için `POST /api/members/createMember` görünür. Servis adı ile URL’deki işlem adı aynıdır. Yeni bir istek eklerken adresi sayfaya değil ilgili servise yazın. Servis sözleşmesini kontrol etmek için `npm test` çalıştırın.
+**Bir isteğin yolu (örnek: üye silme):** `MembersPage` → Sil → `ConfirmDialog` → `deleteMember(id)`
+(`member.service.js`) → `request()` (`api.js`) → Network'te `DELETE /api/members/deleteMember/14` → 204 →
+`members.reload()` ile liste API'den yeniden alınır.
 
-## Genel Bakış’ta hızlı işlemler
+---
 
-- **Yeni oturum** ve **Yeni üye** bağlantıları ilgili formu açar.
-- **Bugünkü oturumlar** bölümünde salon seçimi, yüklenen listeyi ek bir API isteği olmadan filtreler.
-- Üye listesindeki arama, ad veya tam üye numarasıyla çalışır.
+## 3. Başlangıç projesi ve katkılarım
+
+Başlangıç reposu: [goncakoprulu/studio-management-starter](https://github.com/goncakoprulu/studio-management-starter).
+Git geçmişi hocanın commit'leriyle başlar. Sonraki commit'ler bu projede eklenenlerdir (`developer` dalı).
+
+### Hazır gelenler
+- Genel Bakış, Ders Programı (listeleme/ekleme/düzenleme), Üyeler (listeleme/ekleme/düzenleme)
+- Ders Kayıtları (ders türü seçimi), Aidatlar (aylık tanım, dönem ödemesi)
+- Salon / Eğitmen / Ders Türü **listeleri**, eğitmen saatlik ücreti
+- Ortak yerleşim, Sidebar, servis dosyaları, `useResource`, form bileşeni, mobil menü
+
+### Değiştirdiklerim
+| Dosya | Değişiklik |
+|---|---|
+| `api.js` | 204 No Content desteği, 409 mesajı, tarih yardımcıları (`addDays`, `weekStart`, `periodLabel`…) |
+| `Feedback.jsx` | 409 için "İşlem yapılamadı" başlığı |
+| `MembersPage.jsx` | Sil butonu ve onay |
+| `CatalogPage.jsx` | Salon/eğitmen/ders türü için Yeni / Düzenle / Sil |
+| `SessionsPage.jsx` | Oturum silme, Katılımcılar paneli |
+| `MemberRecordsPage.jsx` | Üyenin oturum kayıtları, aidat geçmişi (durum değiştirme, silme) |
+| `ScheduleTable.jsx` | İsteğe bağlı Düzenle / Katılımcılar / Sil butonları |
+| `Sidebar.jsx`, `App.jsx` | Raporlar ve Haftalık Takvim sayfaları |
+| `styles.css` | Onay penceresi, rapor ve takvim stilleri, mobil yatay taşma düzeltmesi |
+
+### Eklediklerim
+- `components/ConfirmDialog.jsx`: geri alınamaz işlemler için ortak onay penceresi. API hatası (ör. 409) pencerede görünür.
+- `pages/ReportsPage.jsx`: haftalık ve aylık tahsilat, bekleyen aidatlar, aylık tablo, **Excel'e (CSV) aktarma**
+- `pages/CalendarPage.jsx`: **haftalık oturum takvimi** (ek özellik)
+- `services/report.service.js`, `utils/csv.js`
+- Yeni servis fonksiyonları ve testleri (`tests/services.test.js`)
+
+## 4. Kullanıcı deneyimi
+- Her listede **yükleniyor / boş / hata** durumları ayrı gösterilir (`Resource` bileşeni).
+- Formlar boş ad, kısa ad, negatif tutar gibi geçersiz girişleri **gönderilmeden** engeller.
+  API de aynı kuralları uygular. Hatanın nedeni formun altında görünür.
+- Silme işlemleri onay ister. API silmeye izin vermezse (409) nedeni onay penceresinde görünür
+  (ör. "Salon 1 salonuna bağlı 2 oturum var…").
+- Başarılı işlemden sonra liste API'den yeniden alınır. Sayfa yenilense de silinen kayıt geri gelmez.
+- Mobil: menü açılır kapanır, tablolar kendi içinde kayar, takvim günleri alt alta dizilir.
