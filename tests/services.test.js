@@ -32,6 +32,7 @@ const cases = [
   ['today’s sessions', () => getTodaySessions(), '/api/sessions/getTodaySessions'],
   ['all sessions', () => getSessions({ date: '', roomId: '' }), '/api/sessions/getSessions'],
   ['filtered sessions', () => getSessions({ date: '2026-12-17', roomId: 3 }), '/api/sessions/getSessions?date=2026-12-17&roomId=3'],
+  ['week sessions', () => getSessions({ from: '2026-12-14', to: '2026-12-20', roomId: 2 }), '/api/sessions/getSessions?roomId=2&from=2026-12-14&to=2026-12-20'],
   ['session detail', () => getSessionById(3), '/api/sessions/getSessionById/3'],
   ['session creation', () => createSession(sessionValues), '/api/sessions/createSession', 'POST', sessionBody],
   ['session update', () => updateSession(3, sessionValues), '/api/sessions/updateSession/3', 'PUT', sessionBody],
@@ -159,4 +160,11 @@ test('rapor servisleri doğru adresleri çağırır', async ({ mock }) => {
 test('CSV: Türkçe Excel için ; ayraç ve virgüllü ondalık', async () => {
   const { toCsv } = await import('../src/utils/csv.js');
   assert.equal(toCsv([['Üye', 'Tutar'], ['Ayşe; Kaya', 1800.5]]), 'Üye;Tutar\r\n"Ayşe; Kaya";1800,50');
+});
+
+test('takvim yardımcıları: hafta pazartesi başlar', async () => {
+  const { addDays, weekStart } = await import('../src/api.js');
+  assert.equal(weekStart('2026-12-20'), '2026-12-14');
+  assert.equal(weekStart('2026-12-14'), '2026-12-14');
+  assert.equal(addDays('2026-12-28', 7), '2027-01-04');
 });

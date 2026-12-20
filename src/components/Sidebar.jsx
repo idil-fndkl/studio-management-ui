@@ -3,7 +3,7 @@ import Icon from './Icon.jsx';
 
 const groups = [
   { label: 'Günlük işler', links: [
-    ['home', 'Genel Bakış', 'home'], ['sessions', 'Ders Programı', 'calendar'],
+    ['home', 'Genel Bakış', 'home'], ['sessions', 'Ders Programı', 'calendar'], ['calendar', 'Haftalık Takvim', 'week'],
     ['members', 'Üyeler', 'members'], ['registrations', 'Ders Kayıtları', 'check'], ['dues', 'Aidatlar', 'dues'],
   ] },
   { label: 'Takip', links: [

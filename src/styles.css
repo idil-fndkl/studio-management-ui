@@ -37,3 +37,19 @@
 @media(max-width:1150px){.report-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.report-grid{grid-template-columns:1fr 1fr}.report-card .stat-value{font-size:1.25rem}.report-card .stat-caption{display:block;font-size:.72rem}}
 .table-scroll{position:relative}/* sr-only başlıklar tablo dışına taşıp mobilde yatay kaydırma yaratmasın */
+.calendar-controls{justify-content:space-between}
+.week-nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.week-nav strong{min-width:150px;text-align:center}
+.week-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;margin-bottom:24px}
+.day-column{background:var(--paper,#fff);border:1px solid var(--border);border-radius:10px;padding:12px;min-height:160px;display:flex;flex-direction:column;gap:8px}
+.day-column header{display:flex;flex-direction:column;border-bottom:1px solid var(--border);padding-bottom:8px;margin-bottom:2px}
+.day-name{font-weight:650;text-transform:capitalize}
+.day-date{font-size:.78rem;color:var(--muted)}
+.day-column.is-today{border-color:var(--purple);box-shadow:inset 0 3px var(--copper,#e6a88b)}
+.calendar-session{display:flex;flex-direction:column;gap:3px;background:var(--sage,#eef2ea);border-radius:8px;padding:8px}
+.calendar-session .time-pill{align-self:flex-start;font-size:.75rem;padding:3px 7px}
+.calendar-session strong{font-size:.88rem}
+.calendar-session small{font-size:.74rem}
+.day-empty{color:var(--muted);text-align:center;margin:auto 0}
+@media(max-width:1150px){.week-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:760px){.week-grid{grid-template-columns:1fr}.day-column{min-height:0}.day-empty{margin:0}}

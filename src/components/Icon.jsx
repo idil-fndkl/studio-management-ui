@@ -15,6 +15,7 @@ const paths = {
   menu: 'M4 6h16 M4 12h16 M4 18h16',
   close: 'm6 6 12 12 M6 18 18 6',
   plus: 'M12 5v14 M5 12h14',
+  week: 'M4 5h16v16H4z M4 10h16 M9 10v11 M14 10v11 M8 3v4 M16 3v4',
   report: 'M4 20V10 M10 20V4 M16 20v-7 M22 20H2',
   download: 'M12 4v11 M7 10l5 5 5-5 M5 20h14',
 };

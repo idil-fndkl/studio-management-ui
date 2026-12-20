@@ -44,6 +44,18 @@ export function studioDate() {
   return `${value('year')}-${value('month')}-${value('day')}`;
 }
 
+// yyyy-MM-dd metnine gün ekler (saat dilimi kaymasından etkilenmemek için UTC öğlen kullanılır).
+export function addDays(date, days) {
+  const value = new Date(`${date}T12:00:00Z`);
+  value.setUTCDate(value.getUTCDate() + days);
+  return value.toISOString().slice(0, 10);
+}
+// Verilen günün haftasının pazartesisi.
+export function weekStart(date) {
+  const day = new Date(`${date}T12:00:00Z`).getUTCDay();
+  return addDays(date, -((day + 6) % 7));
+}
+
 export const money = (value) => new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY' }).format(value);
 export const dateTimeLabel = (value) => new Intl.DateTimeFormat('tr-TR', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Istanbul' }).format(new Date(value));
 // "2026-12" → "Aralık 2026"
