@@ -141,3 +141,22 @@ for (const [name, call, path] of [
     assert.equal(options.method, 'DELETE');
   });
 }
+
+test('rapor servisleri doğru adresleri çağırır', async ({ mock }) => {
+  const { getCollectionSummary, getMonthlyCollections, getPendingDues } = await import('../src/services/report.service.js');
+  const transport = mock.method(globalThis, 'fetch', async () => Response.json({}));
+  await getCollectionSummary('2026-12-20');
+  await getMonthlyCollections({ date: '2026-12-20', months: 3 });
+  await getPendingDues();
+  const urls = transport.mock.calls.map((c) => c.arguments[0]);
+  assert.deepEqual(urls, [
+    API_URL + '/api/reports/getCollectionSummary?date=2026-12-20',
+    API_URL + '/api/reports/getMonthlyCollections?months=3&date=2026-12-20',
+    API_URL + '/api/reports/getPendingDues',
+  ]);
+});
+
+test('CSV: Türkçe Excel için ; ayraç ve virgüllü ondalık', async () => {
+  const { toCsv } = await import('../src/utils/csv.js');
+  assert.equal(toCsv([['Üye', 'Tutar'], ['Ayşe; Kaya', 1800.5]]), 'Üye;Tutar\r\n"Ayşe; Kaya";1800,50');
+});

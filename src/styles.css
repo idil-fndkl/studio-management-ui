@@ -25,3 +25,15 @@
 .selected-row td{background:#f3f0fb}
 .nowrap{white-space:nowrap}
 .panel-message{margin:0 26px 16px}
+.report-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.report-card .stat-value{font-size:1.7rem}
+.report-card .stat-caption{display:block}
+.orange .stat-value{color:#8d5d19}
+.bar-col{width:38%}
+.bar-track{display:flex;flex-direction:column;gap:4px;min-width:140px}
+.bar{display:block;height:8px;border-radius:4px;min-width:2px}
+.paid-bar{background:#4f8a62}
+.pending-bar{background:#e6a88b}
+@media(max-width:1150px){.report-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.report-grid{grid-template-columns:1fr 1fr}.report-card .stat-value{font-size:1.25rem}.report-card .stat-caption{display:block;font-size:.72rem}}
+.table-scroll{position:relative}/* sr-only başlıklar tablo dışına taşıp mobilde yatay kaydırma yaratmasın */
