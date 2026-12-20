@@ -22,6 +22,11 @@ export function updateMember(memberId, name) {
   });
 }
 
+// Seçilen üye kimliğiyle silinir; başarılı yanıt 204 olduğu için null döner.
+export function deleteMember(memberId) {
+  return request(`/api/members/deleteMember/${memberId}`, { method: 'DELETE' });
+}
+
 export function getMemberLessons(memberId, options) {
   return request(`/api/members/getMemberLessons/${memberId}`, options);
 }

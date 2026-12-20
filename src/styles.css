@@ -6,3 +6,13 @@
 @media(max-width:760px){.sidebar{transform:translateX(-100%);transition:transform .2s;width:240px;top:72px;padding-top:24px}.sidebar.is-open{transform:translateX(0)}.sidebar .brand{margin-bottom:25px}.workspace{margin-left:0}.toolbar{height:72px;padding:0 16px;position:sticky;top:0;z-index:40}.toolbar-caption{display:none}.toolbar-title{gap:10px}.toolbar-title strong{font-size:1rem}.studio-icon{display:none}.menu-button{display:grid}.menu-backdrop{display:block;position:fixed;inset:72px 0 0;border:0;background:#17223e66;z-index:25}main{padding:26px 18px 36px}.page-heading{align-items:flex-start;flex-wrap:wrap;margin-bottom:24px;gap:18px}h1{font-size:1.6rem}.page-heading .muted{font-size:.9rem}.eyebrow{font-size:.65rem}.stats-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:24px}.stat-card{padding:16px 13px;display:block}.stat-icon{display:none}.stat-value{font-size:2rem;margin-block:9px 0}.stat-caption{display:none}.stat-label{font-size:.84rem}.panel-heading{padding:20px 18px;align-items:flex-start;flex-wrap:wrap;gap:16px}.panel-heading .button{font-size:.78rem;padding:8px 10px;min-height:36px}.panel-heading h2{font-size:1.05rem}.panel-footnote{padding:14px 18px}.table-scroll table{min-width:530px}td{padding:20px 18px}th{padding-inline:18px}.quick-links{margin-top:18px}.app-footer{padding:18px;flex-wrap:wrap;font-size:.7rem}.form-panel{padding:22px 18px}.filter-panel{padding:18px;gap:14px}.filter-panel .field{min-width:0;flex:1 1 170px}.form-grid{grid-template-columns:1fr}.catalog-grid{grid-template-columns:1fr 1fr;gap:12px}.catalog-card{padding:20px 15px}.catalog-card .button{white-space:normal;font-size:.8rem}.catalog-card h2{font-size:1.05rem}.search-field{max-width:none}.dues-grid{gap:0}.feedback{padding:20px}.heading-actions{width:100%}.heading-actions .button{flex:0 1 auto}}
 /* Daha az hareket tercih edenler için animasyonları kapatır. */
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* Proje eklentileri: onay penceresi ve silme butonları */
+.button.danger{background:#b3261e;color:#fff;border-color:#b3261e}
+.button.danger:hover:not(:disabled){background:#8c1d18}
+.button:disabled{opacity:.6;cursor:not-allowed}
+.text-button.danger{color:#b3261e}
+.dialog-backdrop{position:fixed;inset:0;background:#17223e80;display:grid;place-items:center;padding:18px;z-index:100}
+.dialog{background:var(--paper,#fff);border-radius:14px;padding:26px;max-width:460px;width:100%;box-shadow:0 20px 50px #0003}
+.dialog h2{margin:0 0 8px;font-size:1.2rem}
+.dialog .form-actions{margin-top:18px}

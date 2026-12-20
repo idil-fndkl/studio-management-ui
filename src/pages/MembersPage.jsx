@@ -1,10 +1,11 @@
 // Üye listesini, aramayı ve üye ekleme veya düzenleme ekranını yönetir.
 import { useCallback, useState } from 'react';
-import { createMember, getMemberById, getMembers, updateMember } from '../services/member.service.js';
+import { createMember, deleteMember, getMemberById, getMembers, updateMember } from '../services/member.service.js';
 import useResource from '../hooks/useResource.js';
 import { PageHeading, Resource } from '../components/Feedback.jsx';
 import EditForm, { nameField } from '../components/EditForm.jsx';
 import Icon from '../components/Icon.jsx';
+import ConfirmDialog from '../components/ConfirmDialog.jsx';
 
 function MemberEditor({ id, onSaved, onCancel }) {
   const loadMember = useCallback((options) => getMemberById(id, options), [id]);
@@ -35,11 +36,27 @@ export default function MembersPage({ startCreating = false }) {
   const [query, setQuery] = useState('');
   const [editing, setEditing] = useState(startCreating ? {} : null);
   const [notice, setNotice] = useState('');
+  // Silinmek üzere seçilen üye; onay penceresi bu değer doluyken açılır.
+  const [deleting, setDeleting] = useState(null);
   return (
     <>
+      {deleting && (
+        <ConfirmDialog
+          title="Üyeyi sil"
+          message={`${deleting.name} (#${deleting.id}) silinecek. Üyenin ders kayıtları ve aidatları da kaldırılır. Bu işlem geri alınamaz.`}
+          onClose={() => setDeleting(null)}
+          onConfirm={async () => {
+            await deleteMember(deleting.id);
+            if (editing?.id === deleting.id) setEditing(null);
+            setNotice(`${deleting.name} (#${deleting.id}) silindi.`);
+            // Silme başarılı olunca liste API'den yeniden alınır; silinen kayıt geri gelmez.
+            members.reload();
+          }}
+        />
+      )}
       <PageHeading
         title="Üyeler"
-        description="Üye bilgilerini görüntüleyin, yeni üyelerinizi kaydedin."
+        description="Üye bilgilerini görüntüleyin, yeni üyelerinizi kaydedin veya silin."
       >
         <button className="button secondary" onClick={members.reload}>
           <Icon name="refresh" size={17} />
@@ -132,6 +149,13 @@ export default function MembersPage({ startCreating = false }) {
                             <a className="text-button" href={`#dues/${member.id}`}>
                               Aidatlar
                             </a>
+                            <button
+                              className="text-button danger"
+                              onClick={() => { setDeleting(member); setNotice(''); }}
+                              aria-label={`${member.name} (#${member.id}) üyesini sil`}
+                            >
+                              Sil
+                            </button>
                           </div>
                         </td>
                       </tr>

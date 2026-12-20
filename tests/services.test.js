@@ -9,7 +9,7 @@ import { createSession, getSessionById, getSessions, getTodaySessions, updateSes
 import { getTrainerFee, getTrainers, updateTrainerFee } from '../src/services/trainer.service.js';
 import {
   createMember, getMemberById, getMemberDue, getMemberLessons, getMemberMonthlyFee, getMembers,
-  updateMember, updateMemberDue, updateMemberLessons, updateMemberMonthlyFee,
+  updateMember, updateMemberDue, updateMemberLessons, updateMemberMonthlyFee, deleteMember,
 } from '../src/services/member.service.js';
 
 const sessionValues = { date: '2026-12-17', time: '19:30', lessonTypeId: '2', roomId: '3', trainerId: '4' };
@@ -98,4 +98,12 @@ test('409 Conflict yanıtında API mesajı kullanıcıya taşınır', async ({ m
   await assert.rejects(request('/api/x', { method: 'DELETE' }), (error) =>
     error instanceof ApiError && error.status === 409 && error.message === 'Salona bağlı oturumlar var.',
   );
+});
+
+test('üye silme seçilen kimlikle DELETE isteği gönderir', async ({ mock }) => {
+  const transport = mock.method(globalThis, 'fetch', async () => new Response(null, { status: 204 }));
+  assert.equal(await deleteMember(14), null);
+  const [url, options] = transport.mock.calls[0].arguments;
+  assert.equal(url, API_URL + '/api/members/deleteMember/14');
+  assert.equal(options.method, 'DELETE');
 });
