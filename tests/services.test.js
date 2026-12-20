@@ -83,3 +83,19 @@ test('page and hook files do not own API endpoints or make requests directly', (
     }
   }
 });
+
+test('204 No Content yanıtı hata vermeden null döner', async ({ mock }) => {
+  mock.method(globalThis, 'fetch', async () => new Response(null, { status: 204 }));
+  const { request } = await import('../src/api.js');
+  assert.equal(await request('/api/x', { method: 'DELETE' }), null);
+});
+
+test('409 Conflict yanıtında API mesajı kullanıcıya taşınır', async ({ mock }) => {
+  mock.method(globalThis, 'fetch', async () =>
+    Response.json({ title: 'Çakışma', detail: 'Salona bağlı oturumlar var.' }, { status: 409 }),
+  );
+  const { request } = await import('../src/api.js');
+  await assert.rejects(request('/api/x', { method: 'DELETE' }), (error) =>
+    error instanceof ApiError && error.status === 409 && error.message === 'Salona bağlı oturumlar var.',
+  );
+});
