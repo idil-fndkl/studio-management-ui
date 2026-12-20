@@ -168,3 +168,20 @@ test('takvim yardımcıları: hafta pazartesi başlar', async () => {
   assert.equal(weekStart('2026-12-14'), '2026-12-14');
   assert.equal(addDays('2026-12-28', 7), '2027-01-04');
 });
+
+test('form doğrulaması alan bazında nedeni söyler', async () => {
+  const { validateField } = await import('../src/utils/validation.js');
+  const name = { name: 'name', label: 'Salon adı', required: true, minLength: 2, maxLength: 100 };
+  const fee = { name: 'fee', label: 'Saatlik ücret (₺)', type: 'number', min: 0, max: 1000000, step: '0.01', required: true };
+  const room = { name: 'roomId', label: 'Salon', type: 'select', required: true };
+  assert.equal(validateField(name, ''), 'Salon adı boş bırakılamaz.');
+  assert.equal(validateField(name, '   '), 'Salon adı boş bırakılamaz.');
+  assert.equal(validateField(name, ' a '), 'Salon adı en az 2 karakter olmalıdır (boşluklar sayılmaz).');
+  assert.equal(validateField(name, 'Salon 4'), null);
+  assert.equal(validateField(fee, '-5'), 'Saatlik ücret 0 veya daha büyük olmalıdır.');
+  assert.equal(validateField(fee, '10.555'), 'Saatlik ücret en fazla iki ondalık basamak içerebilir.');
+  assert.equal(validateField(fee, '650.50'), null);
+  assert.equal(validateField(fee, '0.29'), null);
+  assert.equal(validateField(fee, 1800), null);
+  assert.equal(validateField(room, ''), 'Salon seçilmelidir.');
+});

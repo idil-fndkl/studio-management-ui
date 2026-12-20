@@ -53,3 +53,5 @@
 .day-empty{color:var(--muted);text-align:center;margin:auto 0}
 @media(max-width:1150px){.week-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:760px){.week-grid{grid-template-columns:1fr}.day-column{min-height:0}.day-empty{margin:0}}
+.field.has-error input,.field.has-error select{border-color:#b3261e;background:#fff8f7}
+.field-error{color:#b3261e!important;font-weight:500}
