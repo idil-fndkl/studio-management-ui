@@ -75,6 +75,7 @@ Git geçmişi hocanın commit'leriyle başlar. Sonraki commit'ler bu projede ekl
 | `styles.css` | Onay penceresi, rapor ve takvim stilleri, mobil yatay taşma düzeltmesi |
 | `studio-theme.css` → `rota-theme.css` | Hocanın yeşil "Studio Pilates" teması yerine **Rota Studio** enerji teması: üstte yatay koyu menü, turuncu-mercan vurgular, Space Grotesk başlık yazı tipi (projede gömülü, internet gerekmez), koyu "skor tabelası" sayfa başlıkları; telefonda açılır menü |
 | `pages/HomePage.jsx`, `components/TodayTimeline.jsx` | Genel bakış, karşılama kutusu + tablo yerine pano düzenine geçti: büyük gün kutusu, sayı kartları, kısayollar ve bugünkü dersler için dikey zaman akışı |
+| `assets/photos/` | Yıldızlı gece arka planı (projeye özel üretildi) ve ekibin seçtiği üç spor fotoğrafı; genel bakış panosunda ve sayfa başlıklarında (sayfaya göre farklı fotoğraf) kullanılır |
 | `Sidebar.jsx`, `AppFooter.jsx`, `index.html`, `HomePage.jsx` | Marka adı ve logo "Rota Studio", karşılama alanındaki çizim yeni renklerle |
 
 ### Eklediklerim

@@ -1,5 +1,7 @@
 /* Rota Studio teması (enerji): renkleri, yazı tiplerini, menü düzenini, sayfa başlıklarını ve genel bakış panosunu belirler.
    Bilgisayarda menü üstte yatay durur; telefonda (760 px ve altı) açılır menü kullanılır.
+   Arka plan: projeye özel üretilmiş yıldızlı gece gökyüzü (assets/photos/yildizli-gece.jpg).
+   Pano ve sayfa başlıklarında proje ekibinin seçtiği spor fotoğrafları kullanılır (assets/photos).
    Başlık yazı tipi Space Grotesk (SIL Open Font License, assets/fonts/OFL-SpaceGrotesk.txt); dosyalar projede, internet gerekmez. */
 @font-face { font-family: 'Space Grotesk'; font-style: normal; font-weight: 300 700; font-display: swap;
   src: url('./assets/fonts/space-grotesk-latin-ext-wght-normal.woff2') format('woff2-variations');
@@ -214,6 +216,7 @@ tr:hover td { background: #fff7ed; }
   .board-today::after { width: 64px; height: 64px; right: 18px; top: -28px; }
   .board-today p { max-width: 26ch; }
   .board-shortcuts { grid-column: 1 / -1; }
+  .board-side .stat-card:nth-child(3) { grid-column: 1 / -1; }
   .board-date strong { font-size: 3.6rem; }
   .board-side { gap: 10px; }
   .board-side .stat-card { min-height: 0; padding: 16px; border-radius: 20px; }
@@ -221,4 +224,44 @@ tr:hover td { background: #fff7ed; }
   .board-shortcuts { border-radius: 20px; }
   .timeline { padding-inline: 16px; }
   .timeline-item { grid-template-columns: 58px 22px minmax(0, 1fr); }
+}
+
+/* ---------- Yıldızlı gece ve fotoğraflar ---------- */
+html, body { background: #05060d url('./assets/photos/yildizli-gece.jpg') center / cover fixed no-repeat; }
+.sidebar { background: rgba(9, 9, 14, .78); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-bottom: 1px solid rgba(255, 255, 255, .08); }
+.app-footer { background: transparent; color: #a1a1aa; border-top-color: rgba(255, 255, 255, .1); }
+.panel, .catalog-card, .stat-card, .day-column { box-shadow: 0 18px 40px rgba(0, 0, 0, .45); }
+.panel, .catalog-card, .board-side .stat-card.purple { background: rgba(255, 255, 255, .97); }
+
+/* Genel bakış: gün batımında dans eden sporcu */
+.board-today { background:
+    linear-gradient(90deg, rgba(10, 10, 14, .95) 0%, rgba(10, 10, 14, .8) 38%, rgba(10, 10, 14, .15) 72%),
+    url('./assets/photos/gun-batimi-dans.jpg') center 38% / cover no-repeat, #120c08;
+  border: 1px solid rgba(255, 255, 255, .08); min-height: 380px; }
+.board-today::before, .board-today::after { content: none; }
+.board-today p { color: #d4d4d8; }
+/* Kısayollar: kırmızı ışıkta denge pozu */
+.board-shortcuts { background:
+    linear-gradient(180deg, rgba(127, 29, 29, .35) 0%, rgba(80, 10, 10, .82) 100%),
+    url('./assets/photos/kirmizi-denge.jpg') center 62% / cover no-repeat, #b91c1c; }
+
+/* Sayfa başlıkları: sayfaya göre fotoğraf */
+.page-heading { --photo: url('./assets/photos/gun-batimi-dans.jpg'); --photo-pos: right 38%;
+  background: linear-gradient(90deg, #0c0c10 59%, rgba(12, 12, 16, .5) 78%, rgba(12, 12, 16, 0) 100%),
+    var(--photo) var(--photo-pos) / 42% auto no-repeat, #0c0c10;
+  border: 1px solid rgba(255, 255, 255, .08); min-height: 170px; }
+.page-heading::after { content: none; }
+main[data-page="members"] .page-heading, main[data-page="registrations"] .page-heading, main[data-page="dues"] .page-heading
+  { --photo: url('./assets/photos/disiplin.jpg'); --photo-pos: right 42%; }
+main[data-page="sessions"] .page-heading, main[data-page="calendar"] .page-heading, main[data-page="lessons"] .page-heading
+  { --photo: url('./assets/photos/kirmizi-denge.jpg'); --photo-pos: right 64%; }
+
+@media (max-width: 760px) {
+  .toolbar { background: rgba(9, 9, 14, .85); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-bottom-color: rgba(255, 255, 255, .08); }
+  .toolbar-title strong, .menu-button { color: #fff; }
+  .board-today { min-height: 330px; background:
+    linear-gradient(180deg, rgba(10, 10, 14, .55) 0%, rgba(10, 10, 14, .9) 70%),
+    url('./assets/photos/gun-batimi-dans.jpg') center 30% / cover no-repeat, #120c08; }
+  .page-heading { background: linear-gradient(90deg, rgba(12, 12, 16, .95) 30%, rgba(12, 12, 16, .6) 100%),
+    var(--photo) var(--photo-pos) / cover no-repeat, #0c0c10; }
 }
