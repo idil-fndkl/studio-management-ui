@@ -19,8 +19,8 @@ export const navigation = groups.flatMap((group) => group.links);
 export default function Sidebar({ page, onNavigate, open }) {
   return <aside id="main-navigation" className={`sidebar ${open ? 'is-open' : ''}`}>
     <a className="brand" href="#home" onClick={onNavigate}>
-      <span className="brand-mark"><Icon name="studio" size={25} /></span>
-      <span>Studio<span className="brand-caption">PILATES</span></span>
+      <span className="brand-mark" aria-hidden="true">R</span>
+      <span>Rota Studio<span className="brand-caption">YÖNETİM PANELİ</span></span>
     </a>
     <nav aria-label="Ana menü">
       {groups.map(({ label, links }) => <div className="nav-group" key={label}>

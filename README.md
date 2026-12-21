@@ -1,6 +1,6 @@
 # Studio Management UI
 
-Pilates/yoga stüdyosu yönetim panelinin React arayüzü. Üyeler, ders programı, katılımcılar, aidatlar,
+**Rota Studio** yönetim panelinin React arayüzü. Üyeler, ders programı, katılımcılar, aidatlar,
 salon/eğitmen/ders türü tanımları, haftalık takvim ve tahsilat raporları.
 
 - **Teknoloji:** React 19 + Vite
@@ -73,6 +73,8 @@ Git geçmişi hocanın commit'leriyle başlar. Sonraki commit'ler bu projede ekl
 | `ScheduleTable.jsx` | İsteğe bağlı Düzenle / Katılımcılar / Sil butonları |
 | `Sidebar.jsx`, `App.jsx` | Raporlar ve Haftalık Takvim sayfaları |
 | `styles.css` | Onay penceresi, rapor ve takvim stilleri, mobil yatay taşma düzeltmesi |
+| `studio-theme.css` → `rota-theme.css` | Hocanın yeşil "Studio Pilates" teması yerine derste yazdığımız **Rota Studio** kimliği: mor vurgu, mordan pembeye logo, beyaz menü, Segoe UI |
+| `Sidebar.jsx`, `AppFooter.jsx`, `index.html`, `HomePage.jsx` | Marka adı ve logo "Rota Studio", karşılama alanındaki çizim yeni renklerle |
 
 ### Eklediklerim
 - `components/ConfirmDialog.jsx`: geri alınamaz işlemler için ortak onay penceresi. API hatası (ör. 409) pencerede görünür.

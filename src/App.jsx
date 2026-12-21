@@ -18,7 +18,7 @@ export default function App() {
     return () => window.removeEventListener('hashchange', navigate);
   }, []);
   const [page, memberId] = route.split('/');
-  useEffect(() => { document.title = `${navigation.find(([id]) => id === page)?.[1] || 'Sayfa bulunamadı'} · Studio`; }, [page]);
+  useEffect(() => { document.title = `${navigation.find(([id]) => id === page)?.[1] || 'Sayfa bulunamadı'} · Rota Studio`; }, [page]);
   let content;
   if (page === 'home') content = <HomePage/>;
   else if (['rooms', 'trainers', 'lessons'].includes(page)) content = <CatalogPage key={page} kind={page}/>;

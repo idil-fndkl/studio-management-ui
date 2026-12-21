@@ -31,7 +31,7 @@ export default function ReportsPage() {
 
   // Ekranda yüklenmiş rapor verisi CSV'ye yazılır; yeni bir API isteği gönderilmez.
   function exportCsv() {
-    const rows = [['Studio Management · Tahsilat raporu'], ['Rapor günü', date], []];
+    const rows = [['Rota Studio · Tahsilat raporu'], ['Rapor günü', date], []];
     if (summary.data) {
       const s = summary.data;
       rows.push(['Özet', 'Başlangıç', 'Bitiş', 'Tutar (TRY)', 'Kayıt sayısı']);
