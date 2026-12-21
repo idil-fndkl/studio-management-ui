@@ -10,5 +10,5 @@ export function Resource({ resource, children, empty = 'Henüz kayıt bulunmuyor
   return resource.data !== null ? children(resource.data) : null;
 }
 export function PageHeading({ title, description, children }) {
-  return <div className="page-heading"><div><p className="eyebrow">STÜDYO YÖNETİMİ</p><h1>{title}</h1><p className="muted">{description}</p></div><div className="heading-actions">{children}</div></div>;
+  return <div className="page-heading"><div><p className="eyebrow">ROTA STUDIO</p><h1>{title}</h1><p className="muted">{description}</p></div><div className="heading-actions">{children}</div></div>;
 }

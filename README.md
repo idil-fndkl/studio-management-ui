@@ -73,7 +73,8 @@ Git geçmişi hocanın commit'leriyle başlar. Sonraki commit'ler bu projede ekl
 | `ScheduleTable.jsx` | İsteğe bağlı Düzenle / Katılımcılar / Sil butonları |
 | `Sidebar.jsx`, `App.jsx` | Raporlar ve Haftalık Takvim sayfaları |
 | `styles.css` | Onay penceresi, rapor ve takvim stilleri, mobil yatay taşma düzeltmesi |
-| `studio-theme.css` → `rota-theme.css` | Hocanın yeşil "Studio Pilates" teması yerine **Rota Studio** enerji teması: bilgisayarda üstte yatay koyu menü, turuncu-mercan vurgular, kalın büyük başlıklar, büyük yuvarlak kartlar; telefonda açılır menü korunur |
+| `studio-theme.css` → `rota-theme.css` | Hocanın yeşil "Studio Pilates" teması yerine **Rota Studio** enerji teması: üstte yatay koyu menü, turuncu-mercan vurgular, Space Grotesk başlık yazı tipi (projede gömülü, internet gerekmez), koyu "skor tabelası" sayfa başlıkları; telefonda açılır menü |
+| `pages/HomePage.jsx`, `components/TodayTimeline.jsx` | Genel bakış, karşılama kutusu + tablo yerine pano düzenine geçti: büyük gün kutusu, sayı kartları, kısayollar ve bugünkü dersler için dikey zaman akışı |
 | `Sidebar.jsx`, `AppFooter.jsx`, `index.html`, `HomePage.jsx` | Marka adı ve logo "Rota Studio", karşılama alanındaki çizim yeni renklerle |
 
 ### Eklediklerim

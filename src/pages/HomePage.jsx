@@ -1,12 +1,12 @@
 // Genel bakış sayılarını ve bugünkü programı ayrı servislerden alır.
 import { useState } from 'react';
 import useResource from '../hooks/useResource.js';
-import { dateLabel, studioDate } from '../api.js';
+import { studioDate } from '../api.js';
 import { getDashboardSummary } from '../services/dashboard.service.js';
 import { getTodaySessions } from '../services/session.service.js';
 import { Resource } from '../components/Feedback.jsx';
 import StatCard from '../components/StatCard.jsx';
-import ScheduleTable from '../components/ScheduleTable.jsx';
+import TodayTimeline from '../components/TodayTimeline.jsx';
 import Icon from '../components/Icon.jsx';
 
 // Salon filtresi yüklenmiş listeyi kullanır; yeniden istek göndermez.
@@ -28,50 +28,58 @@ function TodaySchedule({ sessions, selectedRoom, onRoomChange }) {
         {room ? `${visible.length} / ${sessions.length} oturum` : `${sessions.length} oturum`}
       </p>
     </div>
-    <ScheduleTable sessions={visible} />
+    <TodayTimeline sessions={visible} />
   </>;
+}
+
+// Bugünün tarihini panodaki büyük gün kutusu için parçalara ayırır (Türkiye saatine göre).
+function todayParts() {
+  const date = new Date(`${studioDate()}T12:00:00Z`);
+  const part = (options) => new Intl.DateTimeFormat('tr-TR', { timeZone: 'UTC', ...options }).format(date);
+  return { day: part({ day: 'numeric' }), month: part({ month: 'long' }), weekday: part({ weekday: 'long' }) };
 }
 
 export default function HomePage() {
   const [selectedRoom, setSelectedRoom] = useState('');
   const summary = useResource(getDashboardSummary);
   const sessions = useResource(getTodaySessions);
+  const today = todayParts();
 
   return <>
-    <section className="studio-welcome" aria-labelledby="home-title">
-      <div className="studio-welcome-copy">
-        <p className="studio-kicker"><span /> {dateLabel(studioDate())}</p>
-        <h1 id="home-title">Genel Bakış</h1>
-        <p>Bugünün derslerini görün, yeni oturum planlayın ve üyelerinizi yönetin.</p>
-        <div className="studio-actions">
-          <a className="button studio-action-solid" href="#sessions/new"><Icon name="plus" size={18} /> Yeni oturum</a>
-          <a className="button studio-action-outline" href="#members/new"><Icon name="member-add" size={18} /> Yeni üye</a>
+    <section className="rota-board" aria-labelledby="home-title">
+      <div className="board-today">
+        <div className="board-date" aria-label={`${today.day} ${today.month} ${today.weekday}`}>
+          <strong>{today.day}</strong>
+          <span>{today.month}<br />{today.weekday}</span>
+        </div>
+        <div>
+          <h1 id="home-title">Genel Bakış</h1>
+          <p>Bugünün derslerini görün, yeni oturum planlayın ve üyelerinizi yönetin.</p>
+        </div>
+        <div className="board-actions">
+          <a className="button board-action-main" href="#sessions/new"><Icon name="plus" size={18} /> Yeni oturum</a>
+          <a className="button board-action-ghost" href="#members/new"><Icon name="member-add" size={18} /> Yeni üye</a>
         </div>
       </div>
-      <svg className="studio-motion" viewBox="0 0 420 236" fill="none" aria-hidden="true">
-        <defs><pattern id="studio-grid" width="23" height="23" patternUnits="userSpaceOnUse"><path d="M23 0H0v23" stroke="#ede9fe" strokeOpacity=".22" /></pattern><linearGradient id="rota-gradient" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#a78bfa" /><stop offset="1" stopColor="#ec4899" /></linearGradient></defs>
-        <path fill="url(#studio-grid)" opacity=".48" d="M0 0h420v236H0z" />
-        <circle cx="298" cy="116" r="86" fill="url(#rota-gradient)" />
-        <circle cx="298" cy="116" r="72" stroke="#fff" strokeOpacity=".55" strokeDasharray="3 7" />
-        <path d="M12 189c55 0 95-4 136-37 39-32 58-99 111-113 60-16 135 35 163 78" stroke="#f5f3ff" strokeWidth="2.4" />
-        <path d="M19 213c104-6 123-32 153-64 43-47 76-67 117-68 55-1 99 23 131 48" stroke="#f5f3ff" strokeWidth="1.4" strokeOpacity=".69" />
-        <path d="M66 231c67-11 110-32 133-60 29-35 52-54 96-48 26 3 89 28 125 51" stroke="#f5f3ff" strokeWidth="1.4" strokeOpacity=".65" />
-        <circle cx="148" cy="152" r="5" fill="#f5f3ff" stroke="#4c1d95" strokeWidth="2" />
-        <path d="M298 101v30m-15-15h30" stroke="#fff" strokeWidth="1.4" />
-      </svg>
-    </section>
 
-    <section aria-label="Stüdyo özeti" className="studio-overview">
-      <Resource resource={summary}>{(data) => <div className="stats-grid">
-        <StatCard label="Salon" value={data.rooms} icon="rooms" tone="purple" href="#rooms" />
-        <StatCard label="Üye" value={data.members} icon="members" tone="blue" href="#members" />
-        <StatCard label="Eğitmen" value={data.trainers} icon="trainers" tone="green" href="#trainers" />
-      </div>}</Resource>
+      <div className="board-side" aria-label="Stüdyo özeti">
+        <Resource resource={summary}>{(data) => <>
+          <StatCard label="Salon" value={data.rooms} icon="rooms" tone="purple" href="#rooms" />
+          <StatCard label="Üye" value={data.members} icon="members" tone="blue" href="#members" />
+          <StatCard label="Eğitmen" value={data.trainers} icon="trainers" tone="green" href="#trainers" />
+        </>}</Resource>
+        <nav className="board-shortcuts" aria-label="Kısayollar">
+          <span className="board-shortcuts-title">Kısayollar</span>
+          <a href="#calendar">Haftalık takvim <Icon name="arrow" size={15} /></a>
+          <a href="#reports">Raporlar <Icon name="arrow" size={15} /></a>
+          <a href="#dues">Aidatlar <Icon name="arrow" size={15} /></a>
+        </nav>
+      </div>
     </section>
 
     <section className="panel schedule-panel" aria-labelledby="today-title">
       <div className="panel-heading">
-        <div><span className="eyebrow">DERS PROGRAMI</span><h2 id="today-title">Bugünkü oturumlar</h2></div>
+        <div><span className="eyebrow">BUGÜNÜN AKIŞI</span><h2 id="today-title">Bugünkü oturumlar</h2></div>
         <div className="schedule-actions">
           <button className="icon-button schedule-refresh" type="button" aria-label="Genel bakışı yenile" title="Genel bakışı yenile" onClick={() => { summary.reload(); sessions.reload(); }}><Icon name="refresh" size={19} /></button>
           <a className="button secondary" href="#sessions">Tüm program <Icon name="arrow" size={16} /></a>
@@ -80,7 +88,7 @@ export default function HomePage() {
       <Resource resource={sessions} empty="Bugün için planlanmış ders yok. Yeni oturum ekleyebilir veya tüm programı açabilirsiniz.">
         {(data) => <TodaySchedule sessions={data} selectedRoom={selectedRoom} onRoomChange={setSelectedRoom} />}
       </Resource>
-      <div className="panel-footnote">Saatler Türkiye saatine göre gösterilir.<span className="mobile-table-note"> Tabloyu yana kaydırabilirsiniz.</span></div>
+      <div className="panel-footnote">Saatler Türkiye saatine göre gösterilir.</div>
     </section>
   </>;
 }
