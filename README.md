@@ -73,7 +73,7 @@ Git geçmişi hocanın commit'leriyle başlar. Sonraki commit'ler bu projede ekl
 | `ScheduleTable.jsx` | İsteğe bağlı Düzenle / Katılımcılar / Sil butonları |
 | `Sidebar.jsx`, `App.jsx` | Raporlar ve Haftalık Takvim sayfaları |
 | `styles.css` | Onay penceresi, rapor ve takvim stilleri, mobil yatay taşma düzeltmesi |
-| `studio-theme.css` → `rota-theme.css` | Hocanın yeşil "Studio Pilates" teması yerine derste yazdığımız **Rota Studio** kimliği: mor vurgu, mordan pembeye logo, beyaz menü, Segoe UI |
+| `studio-theme.css` → `rota-theme.css` | Hocanın yeşil "Studio Pilates" teması yerine **Rota Studio** enerji teması: bilgisayarda üstte yatay koyu menü, turuncu-mercan vurgular, kalın büyük başlıklar, büyük yuvarlak kartlar; telefonda açılır menü korunur |
 | `Sidebar.jsx`, `AppFooter.jsx`, `index.html`, `HomePage.jsx` | Marka adı ve logo "Rota Studio", karşılama alanındaki çizim yeni renklerle |
 
 ### Eklediklerim
@@ -91,4 +91,4 @@ Git geçmişi hocanın commit'leriyle başlar. Sonraki commit'ler bu projede ekl
 - Silme işlemleri onay ister. API silmeye izin vermezse (409) nedeni onay penceresinde görünür
   (ör. "Salon 1 salonuna bağlı 2 oturum var…").
 - Başarılı işlemden sonra liste API'den yeniden alınır. Sayfa yenilense de silinen kayıt geri gelmez.
-- Mobil: menü açılır kapanır, tablolar kendi içinde kayar, takvim günleri alt alta dizilir.
+- Bilgisayarda menü üstte yatay durur, sığmazsa ikinci satıra iner. Telefonda menü açılır kapanır, tablolar kendi içinde kayar, takvim günleri alt alta dizilir.
