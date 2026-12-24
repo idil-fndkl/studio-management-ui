@@ -1,17 +1,104 @@
-# Studio Management UI
+<div align="center">
 
-**Rota Studio** yönetim panelinin React arayüzü. Üyeler, ders programı, katılımcılar, aidatlar,
-salon/eğitmen/ders türü tanımları, haftalık takvim ve tahsilat raporları.
+# 🧘 Rota Studio
 
-- **Teknoloji:** React 19 + Vite
-- **Backend:** [studio-management-api](../studio-management-api). Arayüz veriyi Supabase'den doğrudan değil,
-  yalnızca kendi çalıştırdığınız API üzerinden alır ve değiştirir.
+**Pilates ve yoga stüdyoları için yönetim paneli (React arayüzü)**
 
-İnternet Programcılığı I ve Yazılım Mimarisi dersleri için ortak proje.
+<img alt="React 19" src="https://img.shields.io/badge/React-19-F97316?style=for-the-badge&logo=react&logoColor=white">
+<img alt="Vite 8" src="https://img.shields.io/badge/Vite-8-F43F5E?style=for-the-badge&logo=vite&logoColor=white">
+<img alt="Node.js 22.12+" src="https://img.shields.io/badge/Node.js-22.12+-401319?style=for-the-badge&logo=nodedotjs&logoColor=white">
+
+[Backend projesi](https://github.com/idil-fndkl/studio-management-api) · [Çalıştırma](#calistirma) · [Katkılarım](#katkilarim)
+
+<img src="docs/genel-bakis.jpg" alt="Rota Studio genel bakış sayfası" width="900">
+
+</div>
+
+---
+
+## 📌 Proje hakkında
+
+Rota Studio, bir pilates ve yoga stüdyosunun günlük işlerini tek panelden yönetmek için hazırlandı.
+Stüdyo sahibi dersleri, üyeleri, salonları, eğitmenleri ve ödemeleri buradan takip eder.
+
+Arayüz veriyi Supabase'den doğrudan almaz. Bütün okuma ve yazma işlemleri
+[studio-management-api](https://github.com/idil-fndkl/studio-management-api) üzerinden yapılır.
+
+Bu proje **İnternet Programcılığı I** ve **Yazılım Mimarisi** dersleri için ortak dönem projesidir.
+**Hazırlayan:** İdil Fındıklı · İzmir Tınaztepe Üniversitesi · Öğr. Gör. Gonca Köprülü
+
+### İçindekiler
+
+- [Özellikler](#ozellikler)
+- [Ekran görüntüleri](#ekranlar)
+- [Nasıl çalışıyor?](#akis)
+- [1. Çalıştırma](#calistirma)
+- [2. Dosya düzeni](#dosyalar)
+- [3. Başlangıç projesi ve katkılarım](#katkilarim)
+- [4. Kullanıcı deneyimi](#deneyim)
+
+<a id="ozellikler"></a>
+
+## ✨ Özellikler
+
+| Sayfa | Neler yapılır? |
+|---|---|
+| 🏠 **Genel Bakış** | Salon, üye ve eğitmen sayıları, bugünkü dersler, kısayollar |
+| 📅 **Ders Programı** | Oturum ekleme, düzenleme, silme ve katılımcıları yönetme |
+| 🗓️ **Haftalık Takvim** | Haftanın derslerini gün gün görme, haftalar arasında geçiş, salona göre süzme *(ek özellik)* |
+| 👥 **Üyeler** | Üye ekleme, düzenleme, silme ve arama |
+| 📝 **Ders Kayıtları** | Üyenin kayıtlı olduğu ders türlerini ve oturumlarını yönetme |
+| 💳 **Aidatlar** | Aylık aidat tutarı, ödendi / bekliyor durumu, aidat geçmişi |
+| 📊 **Raporlar** | Haftalık ve aylık tahsilat, bekleyen aidatlar, Excel'e (CSV) aktarma |
+| ⚙️ **Salonlar, Eğitmenler, Ders Türleri** | Ekleme, düzenleme ve silme |
+
+<a id="ekranlar"></a>
+
+## 🖼️ Ekran görüntüleri
+
+**Haftalık takvim:** Derslerin gün gün listesi. Projeye eklediğim ek özellik.
+
+<img src="docs/haftalik-takvim.jpg" alt="Haftalık takvim sayfası" width="900">
+
+**Raporlar:** Tahsilat ile bekleyen para ayrı gösterilir.
+
+<img src="docs/raporlar.jpg" alt="Raporlar sayfası" width="900">
+
+| Form doğrulama | Silme engeli (409) |
+|:---:|:---:|
+| <img src="docs/form-dogrulama.png" alt="Boş ad girilince çıkan form hatası" width="400"> | <img src="docs/silme-engeli.jpg" alt="Oturumu olan salon silinmek istenince çıkan uyarı" width="400"> |
+| Boş ad kaydedilmez, nedeni yazılır. | Oturumu olan salon silinmez. |
+
+**Telefonda:** Menü üç çizginin içine girer, kartlar alt alta dizilir.
+
+<p>
+  <img src="docs/telefon-genel-bakis.jpg" alt="Telefonda genel bakış" width="260">
+  &nbsp;&nbsp;
+  <img src="docs/telefon-takvim.jpg" alt="Telefonda haftalık takvim" width="260">
+</p>
+
+<a id="akis"></a>
+
+## 🔄 Nasıl çalışıyor?
+
+```mermaid
+flowchart LR
+    A["Sayfa<br/>src/pages"] --> B["Servis<br/>src/services"]
+    B --> C["api.js<br/>ortak istek"]
+    C -- "HTTP + JSON" --> D["Backend<br/>localhost:5050"]
+    D --> E[("Supabase<br/>PostgreSQL")]
+```
+
+1. Kullanıcı sayfada bir düğmeye basar.
+2. Sayfa, ilgili servis fonksiyonunu çağırır.
+3. `api.js` isteği backend'e gönderir ve cevabı alır.
+4. Cevap sayfaya döner, ekran güncellenir.
+
+<a id="calistirma"></a>
 
 ## 1. Çalıştırma
 
-1. Önce API'yi başlatın (bkz. API README). Swagger: http://localhost:5050/swagger/index.html
+1. Önce API'yi başlatın ([API README](https://github.com/idil-fndkl/studio-management-api#readme)). Swagger: http://localhost:5050/swagger/index.html
 2. Node.js 22.12 veya üzeri ile bu klasörde:
    ```sh
    npm ci
@@ -25,6 +112,8 @@ ve Vite'ı yeniden başlatın. Diğer komutlar:
 - `npm run build`: üretim derlemesi
 
 VS Code'da klasörü açıp terminalden aynı komutları kullanabilirsiniz.
+
+<a id="dosyalar"></a>
 
 ## 2. Dosya düzeni
 
@@ -48,6 +137,8 @@ VS Code'da klasörü açıp terminalden aynı komutları kullanabilirsiniz.
 `members.reload()` ile liste API'den yeniden alınır.
 
 ---
+
+<a id="katkilarim"></a>
 
 ## 3. Başlangıç projesi ve katkılarım
 
@@ -75,7 +166,7 @@ Git geçmişi hocanın commit'leriyle başlar. Sonraki commit'ler bu projede ekl
 | `styles.css` | Onay penceresi, rapor ve takvim stilleri, mobil yatay taşma düzeltmesi |
 | `studio-theme.css` → `rota-theme.css` | Hocanın yeşil "Studio Pilates" teması yerine **Rota Studio** enerji teması: üstte yatay koyu menü, turuncu-mercan vurgular, Space Grotesk başlık yazı tipi (projede gömülü, internet gerekmez), koyu "skor tabelası" sayfa başlıkları; telefonda açılır menü |
 | `pages/HomePage.jsx`, `components/TodayTimeline.jsx` | Genel bakış, karşılama kutusu + tablo yerine pano düzenine geçti: büyük gün kutusu, sayı kartları, kısayollar ve bugünkü dersler için dikey zaman akışı |
-| `assets/photos/` | Yıldızlı gece arka planı (projeye özel üretildi) ve ekibin seçtiği üç spor fotoğrafı; genel bakış panosunda ve sayfa başlıklarında (sayfaya göre farklı fotoğraf) kullanılır |
+| `assets/photos/` | Yıldızlı gece arka planı (projeye özel üretildi) ve seçtiğim üç spor fotoğrafı; genel bakış panosunda ve sayfa başlıklarında (sayfaya göre farklı fotoğraf) kullanılır |
 | `Sidebar.jsx`, `AppFooter.jsx`, `index.html`, `HomePage.jsx` | Marka adı ve logo "Rota Studio", karşılama alanındaki çizim yeni renklerle |
 
 ### Eklediklerim
@@ -84,6 +175,8 @@ Git geçmişi hocanın commit'leriyle başlar. Sonraki commit'ler bu projede ekl
 - `pages/CalendarPage.jsx`: **haftalık oturum takvimi** (ek özellik)
 - `services/report.service.js`, `utils/csv.js`, `utils/validation.js`
 - Yeni servis fonksiyonları ve testleri (`tests/services.test.js`)
+
+<a id="deneyim"></a>
 
 ## 4. Kullanıcı deneyimi
 - Her listede **yükleniyor / boş / hata** durumları ayrı gösterilir (`Resource` bileşeni).
@@ -94,3 +187,11 @@ Git geçmişi hocanın commit'leriyle başlar. Sonraki commit'ler bu projede ekl
   (ör. "Salon 1 salonuna bağlı 2 oturum var…").
 - Başarılı işlemden sonra liste API'den yeniden alınır. Sayfa yenilense de silinen kayıt geri gelmez.
 - Bilgisayarda menü üstte yatay durur, sığmazsa ikinci satıra iner. Telefonda menü açılır kapanır, tablolar kendi içinde kayar, takvim günleri alt alta dizilir.
+
+---
+
+<div align="center">
+
+**Rota Studio** · [Arayüz](https://github.com/idil-fndkl/studio-management-ui) · [Backend](https://github.com/idil-fndkl/studio-management-api)
+
+</div>
