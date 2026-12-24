@@ -41,7 +41,7 @@ export default function DashboardLayout({ page, children }) {
     {menuOpen && <button type="button" tabIndex={-1} className="menu-backdrop" aria-label="Menüyü kapat" onClick={() => closeMenu(true)} />}
     <div className="workspace">
       <Toolbar pageLabel={pageLabel} menuOpen={menuOpen} toggleMenu={() => menuOpen ? closeMenu(true) : setMenuOpen(true)} />
-      <main ref={contentRef} id="main-content" tabIndex={-1}>{children}</main>
+      <main ref={contentRef} id="main-content" tabIndex={-1} data-page={page}>{children}</main>
       <AppFooter />
     </div>
   </div>;

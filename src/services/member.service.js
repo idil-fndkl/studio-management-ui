@@ -22,6 +22,11 @@ export function updateMember(memberId, name) {
   });
 }
 
+// Seçilen üye kimliğiyle silinir; başarılı yanıt 204 olduğu için null döner.
+export function deleteMember(memberId) {
+  return request(`/api/members/deleteMember/${memberId}`, { method: 'DELETE' });
+}
+
 export function getMemberLessons(memberId, options) {
   return request(`/api/members/getMemberLessons/${memberId}`, options);
 }
@@ -33,6 +38,11 @@ export function updateMemberLessons(memberId, lessonTypeIds) {
   });
 }
 
+// Üyenin kayıtlı olduğu oturumlar (tarih + saat).
+export function getMemberSessions(memberId, options) {
+  return request(`/api/members/getMemberSessions/${memberId}`, options);
+}
+
 export function getMemberMonthlyFee(memberId, options) {
   return request(`/api/members/getMemberMonthlyFee/${memberId}`, options);
 }
@@ -42,6 +52,16 @@ export function updateMemberMonthlyFee(memberId, monthlyFee) {
     method: 'PUT',
     body: { monthlyFee: Number(monthlyFee) },
   });
+}
+
+// Üyenin kayıtlı tüm dönem aidatları (ödenen ve bekleyen).
+export function getMemberDues(memberId, options) {
+  return request(`/api/members/getMemberDues/${memberId}`, options);
+}
+
+// Hatalı girilen dönem aidatını siler.
+export function deleteMemberDue(memberId, period) {
+  return request(`/api/members/deleteMemberDue/${memberId}/${period}`, { method: 'DELETE' });
 }
 
 export function getMemberDue(memberId, period, options) {

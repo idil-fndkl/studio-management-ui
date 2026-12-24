@@ -3,8 +3,11 @@ import Icon from './Icon.jsx';
 
 const groups = [
   { label: 'Günlük işler', links: [
-    ['home', 'Genel Bakış', 'home'], ['sessions', 'Ders Programı', 'calendar'],
+    ['home', 'Genel Bakış', 'home'], ['sessions', 'Ders Programı', 'calendar'], ['calendar', 'Haftalık Takvim', 'week'],
     ['members', 'Üyeler', 'members'], ['registrations', 'Ders Kayıtları', 'check'], ['dues', 'Aidatlar', 'dues'],
+  ] },
+  { label: 'Takip', links: [
+    ['reports', 'Raporlar', 'report'],
   ] },
   { label: 'Stüdyo ayarları', links: [
     ['rooms', 'Salonlar', 'rooms'], ['trainers', 'Eğitmenler', 'trainers'], ['lessons', 'Ders Türleri', 'lessons'],
@@ -16,8 +19,8 @@ export const navigation = groups.flatMap((group) => group.links);
 export default function Sidebar({ page, onNavigate, open }) {
   return <aside id="main-navigation" className={`sidebar ${open ? 'is-open' : ''}`}>
     <a className="brand" href="#home" onClick={onNavigate}>
-      <span className="brand-mark"><Icon name="studio" size={25} /></span>
-      <span>Studio<span className="brand-caption">PILATES</span></span>
+      <span className="brand-mark" aria-hidden="true">R</span>
+      <span>Rota Studio<span className="brand-caption">YÖNETİM PANELİ</span></span>
     </a>
     <nav aria-label="Ana menü">
       {groups.map(({ label, links }) => <div className="nav-group" key={label}>
